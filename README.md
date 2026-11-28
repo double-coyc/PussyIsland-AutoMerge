@@ -1,5 +1,5 @@
 ﻿# Pussy Island — AutoMerge & AutoCollect Mod
-
+main mod https://vasyhack.ru/topic/32031-pussy-island-chit-mod/
 MelonLoader mod for **Pussy Island** that automates merging items on the board and collecting max-level resources.
 
 ## Features
