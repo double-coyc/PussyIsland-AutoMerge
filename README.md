@@ -4,6 +4,7 @@
 
 **Версия:** 1.5.0
 Вдохновлялся: https://vasyhack.ru/topic/32031-pussy-island-chit-mod/
+
 ## Возможности
 
 - **Auto-Merge** — автоматически находит пару одинаковых предметов и сливает её.
@@ -19,7 +20,7 @@
 баланс кристаллов − цена пузыря >= 150
 ```
 
-То есть мод никогда не опустит баланс ниже **150 кристаллов**. Пузыри с ценой в долларах или другой валюте автоматически не покупаются. Резерв задаётся константой `CrystalSafeThreshold` в `ModSource/AutoMergeMod.cs`.
+То есть мод никогда не опустит баланс ниже **150 кристаллов**. Пузыри с ценой в долларах или другой валюте автоматически не покупаются. Резерв задаётся константой `CrystalSafeThreshold` в `AutoMergeMod.cs`.
 
 ### Удержание предметов под задания
 
@@ -52,21 +53,20 @@
 Требования: .NET SDK 6.0+, установленная игра Pussy Island с MelonLoader.
 
 ```powershell
-cd ModSource
 dotnet build AutoMerge.csproj -c Release
 ```
 
-Готовый файл: `ModSource\bin\Release\net6.0\AutoMerge.dll`.
+Готовый файл: `bin\Release\net6.0\AutoMerge.dll`.
 
-Путь к игре задаётся в `AutoMerge.csproj` свойством `GameDir`:
+Путь к игре задаётся в `AutoMerge.csproj` свойством `GameDir`. По умолчанию берётся `D:\Programs\steam\steamapps\common\Pussy Island`, если там есть MelonLoader, иначе стандартный путь Steam. Можно переопределить:
 
-```xml
-<GameDir>D:\Programs\steam\steamapps\common\Pussy Island</GameDir>
+```powershell
+dotnet build AutoMerge.csproj -c Release -p:GameDir="D:\путь\к\Pussy Island"
 ```
 
 ## Установка
 
-1. Соберите мод или возьмите `Releases/AutoMerge.dll`.
+1. Скачайте `AutoMerge.dll` из раздела **Releases** этого репозитория (или соберите сами).
 2. Скопируйте `AutoMerge.dll` в папку `Mods` установленного MelonLoader:
 
 ```
@@ -78,15 +78,18 @@ dotnet build AutoMerge.csproj -c Release
 ## Структура репозитория
 
 ```
-ModSource/AutoMergeMod.cs      — исходный код мода
-ModSource/AutoMerge.csproj     — проект сборки
-ModSource/AGENT_LOG.md         — журнал разработки
-Releases/AutoMerge.dll         — собранная версия 1.5.0
-README.md                      — этот файл
+AutoMergeMod.cs      — исходный код мода
+AutoMerge.csproj     — проект сборки
+README.md            — этот файл
+LICENSE              — лицензия
 ```
+
+Готовый `AutoMerge.dll` в репозиторий не коммитится — он публикуется в GitHub Releases.
 
 ## Примечания
 
+- Оверлей отрисовывается прямыми вызовами IMGUI (`GUI.Box`, `GUI.Label`, `GUI.Button` с явными `Rect`), без `GUILayout` — это стабильнее в IL2CPP-сборке игры.
+- Ошибки отрисовки перехватываются и пишутся в лог MelonLoader не чаще одного раза в 5 секунд, чтобы не спамить и не ронять кадр.
 - Мод не тратит реальные деньги и не покупает предложения за доллары.
 - Автоматические действия приостанавливаются, пока зажата левая кнопка мыши.
 - Все действия выполняются с задержкой между шагами, чтобы не конфликтовать с анимациями игры.
