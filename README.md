@@ -1,27 +1,92 @@
-﻿# Pussy Island — AutoMerge & AutoCollect Mod
-main mod https://vasyhack.ru/topic/32031-pussy-island-chit-mod/
-MelonLoader mod for **Pussy Island** that automates merging items on the board and collecting max-level resources.
+# Pussy Island AutoMerge
 
-## Features
-- **Auto-Merge (`F5`)**: Automatically merges matching available items on the board.
-- **Auto-Collect (`F6`)**: Automatically collects max-level resources (wood, screws, bricks, concrete, etc.) once they reach maximum level.
-- **Animation & Inventory Safe**: Pauses actions while dragging items, spawning items from inventory/generators, or clicking on the board to prevent visual ghost items.
+Мод для **Pussy Island** (MelonLoader), автоматизирующий слияние предметов на доске, сбор ресурсов и разблокировку пузырей. Управление — через компактный внутриигровой оверлей, без горячих клавиш режимов.
 
-## Requirements
-- **MelonLoader** (v0.6.0 or newer, .NET 6.0 / IL2CPP)
+**Версия:** 1.5.0
+Вдохновлялся: https://vasyhack.ru/topic/32031-pussy-island-chit-mod/
+## Возможности
 
-## Installation
-1. Download the latest `AutoMerge.dll` from the [Releases](../../releases) page.
-2. Place `AutoMerge.dll` into your game's `Mods` folder (e.g. `...\Steam\steamapps\common\Pussy Island\Mods\`).
-3. Launch the game. Press **`F5`** to toggle Auto-Merge and **`F6`** to toggle Auto-Collect.
+- **Auto-Merge** — автоматически находит пару одинаковых предметов и сливает её.
+- **Auto-Collect** — собирает готовые ресурсы с доски.
+- **Auto-Bubble** — разблокирует предметы в пузырях за кристаллы.
+- **Quest protection** — удерживает предметы, которые нужны активным заданиям слева.
 
-## Building from Source
-1. Install **.NET 6.0 SDK** (or newer).
-2. Run in the project directory (pass your game path if it differs from default Steam folder):
-   ```powershell
-   dotnet build -c Release -p:GameDir="D:\Programs\steam\steamapps\common\Pussy Island"
-   ```
-3. The compiled DLL will be located at `bin\Release\net6.0\AutoMerge.dll`.
+### Авто-разблокировка пузырей
 
-## License
-MIT License
+Мод сканирует слоты доски, находит предметы в пузыре (`Item.Wrapper == Bubble`) и выкупает их **только за кристаллы**. Перед покупкой проверяется резерв:
+
+```
+баланс кристаллов − цена пузыря >= 150
+```
+
+То есть мод никогда не опустит баланс ниже **150 кристаллов**. Пузыри с ценой в долларах или другой валюте автоматически не покупаются. Резерв задаётся константой `CrystalSafeThreshold` в `ModSource/AutoMergeMod.cs`.
+
+### Удержание предметов под задания
+
+При включённом тумблере **Quest protection** мод:
+
+- собирает требования активных заданий (`QuestsService` → `Quest.RequirementData`);
+- учитывает игровой флаг `GridItemView.canBeUsedByQuests`;
+- разрешает слияние, только если после него останется нужное количество копий предмета;
+- при нехватке копий пропускает только эту группу, не блокируя остальные слияния.
+
+Если тумблер выключен, ограничения по заданиям полностью отключаются: предметы сливаются и обрабатываются без учёта заданий.
+
+## Управление
+
+| Клавиша | Действие |
+|---|---|
+| **F8** | Показать / скрыть оверлей |
+
+В оверлее четыре тумблера (кнопки `ON` / `OFF`):
+
+- `Auto-Merge`
+- `Auto-Collect`
+- `Auto-Bubble`
+- `Quest protection`
+
+Окно можно перетаскивать за заголовок. Пока курсор над оверлеем, мод приостанавливает автоматические действия, чтобы клики по интерфейсу не влияли на игру.
+
+## Сборка
+
+Требования: .NET SDK 6.0+, установленная игра Pussy Island с MelonLoader.
+
+```powershell
+cd ModSource
+dotnet build AutoMerge.csproj -c Release
+```
+
+Готовый файл: `ModSource\bin\Release\net6.0\AutoMerge.dll`.
+
+Путь к игре задаётся в `AutoMerge.csproj` свойством `GameDir`:
+
+```xml
+<GameDir>D:\Programs\steam\steamapps\common\Pussy Island</GameDir>
+```
+
+## Установка
+
+1. Соберите мод или возьмите `Releases/AutoMerge.dll`.
+2. Скопируйте `AutoMerge.dll` в папку `Mods` установленного MelonLoader:
+
+```
+<Pussy Island>\Mods\AutoMerge.dll
+```
+
+3. Запустите игру и нажмите **F8**, чтобы открыть оверлей.
+
+## Структура репозитория
+
+```
+ModSource/AutoMergeMod.cs      — исходный код мода
+ModSource/AutoMerge.csproj     — проект сборки
+ModSource/AGENT_LOG.md         — журнал разработки
+Releases/AutoMerge.dll         — собранная версия 1.5.0
+README.md                      — этот файл
+```
+
+## Примечания
+
+- Мод не тратит реальные деньги и не покупает предложения за доллары.
+- Автоматические действия приостанавливаются, пока зажата левая кнопка мыши.
+- Все действия выполняются с задержкой между шагами, чтобы не конфликтовать с анимациями игры.
